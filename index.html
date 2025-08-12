@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Studio Classic</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+
+    <script>
+        // UI/UX: Paleta atualizada para refletir a imagem (tons de cinza e terracota)
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'page-bg': '#FDFBF8',
+                        'text-dark': '#2C2C2C',
+                        'text-muted': '#7D7D7D',
+                        'accent': '#E98465',
+                        'popup-bg': '#2F2F2F',      // Novo: Fundo cinza escuro do popup
+                        'popup-card': '#3E3E3E',   // Novo: Cor dos botões de seleção no popup
+                        'cta-muted': '#A96E5B',    // Novo: Cor terracota do botão de confirmar
+                        'white': '#FFFFFF',
+                        'success': '#28a745',
+                        'success-light': '#e9f7eb',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'serif': ['Lora', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        
+        /* UI/UX: Estilo base para overlays/modals */
+        .modal { display: none; }
+        .modal.active { display: flex; animation: fadeInModal 0.3s ease-out; }
+        .modal-content-animated { animation: slide-up 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        
+        /* Animação para o overlay principal de agendamento */
+        #booking-overlay {
+            display: none; /* Escondido por padrão */
+            transition: opacity 0.3s ease-out;
+        }
+        #booking-overlay.active {
+            display: block; /* Visível quando ativo */
+        }
+        
+        @keyframes fadeInModal { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .progress-bar-fill { transition: width 0.5s ease-in-out; }
+    </style>
+
+</head>
+<body class="bg-page-bg font-sans text-text-dark">
+
+    <div class="flex min-h-screen">
+        <!-- BARRA LATERAL (Desktop) -->
+        <aside class="w-64 bg-page-bg p-8 flex-col hidden md:flex">
+            <div class="mb-12">
+                 <h1 class="font-serif text-4xl font-semibold tracking-tighter text-text-dark">Studio</h1>
+                 <p class="font-sans text-sm tracking-widest text-text-muted -mt-1">CLASSIC</p>
+            </div>
+            <nav class="flex flex-col flex-grow space-y-2">
+                <a href="#" class="flex items-center p-3 text-text-dark font-bold bg-gray-200/60 rounded-lg">
+                    <i class="fa-solid fa-house w-6 text-center"></i><span class="ml-4">Início</span>
+                </a>
+                <a href="#" class="flex items-center p-3 text-text-muted hover:bg-gray-200/60 rounded-lg">
+                    <i class="fa-solid fa-calendar-days w-6 text-center"></i><span class="ml-4">Agendamentos</span>
+                </a>
+                <a href="#" class="flex items-center p-3 text-text-muted hover:bg-gray-200/60 rounded-lg">
+                    <i class="fa-solid fa-star w-6 text-center"></i><span class="ml-4">Clube Premium</span>
+                </a>
+            </nav>
+            <div>
+                 <a href="#" id="logout-btn" class="flex items-center p-3 text-text-muted hover:bg-gray-200/60 rounded-lg">
+                    <i class="fa-solid fa-arrow-right-from-bracket w-6 text-center"></i><span class="ml-4">Sair</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="flex-1">
+            <div id="dashboard-view" class="p-4 md:p-12 fade-in">
+                <div class="max-w-4xl mx-auto">
+                    <!-- Card Premium -->
+                    <div class="bg-white p-6 rounded-lg border border-gray-200 mb-8">
+                        <div class="flex items-center mb-2">
+                           <i class="fas fa-star text-accent mr-2"></i>
+                           <h2 class="font-serif text-lg font-semibold text-text-dark">Seja Membro Premium</h2>
+                        </div>
+                        <p class="text-text-muted mb-4">Junte-se a +500 membros e não perca descontos e benefícios exclusivos.</p>
+                        <a href="#" class="font-semibold text-accent hover:text-orange-600 group">Ver Vantagens <i class="fa-solid fa-arrow-right text-xs ml-1 transition-transform group-hover:translate-x-1"></i></a>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="font-serif text-xl font-semibold text-text-dark">Próximos agendamentos</h2>
+                        <a href="#" class="font-semibold text-sm text-text-muted hover:text-text-dark">Ver todos</a>
+                    </div>
+                    <div class="appointments-list"></div>
+                    
+                    <div class="text-center mt-8">
+                        <button id="show-booking-button" class="bg-accent text-white font-semibold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity shadow-lg shadow-accent/30">
+                            <i class="fa-solid fa-plus mr-2"></i>Novo Agendamento
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================= -->
+    <!--      OVERLAY DE AGENDAMENTO (POPUP)           -->
+    <!-- ============================================= -->
+    <div id="booking-overlay" class="fixed inset-0 bg-popup-bg text-white z-40 p-4">
+        <div class="container mx-auto max-w-lg h-full flex flex-col">
+            <button id="back-to-dashboard-button" class="mb-4 text-accent hover:opacity-80 text-left w-min whitespace-nowrap">
+                <i class="fas fa-arrow-left mr-2"></i>Voltar
+            </button>
+            <div id="progress-header" class="mb-8">
+                <h1 class="text-2xl font-bold mb-2 text-center">Novo Agendamento</h1>
+                <div class="w-full bg-popup-card rounded-full h-1.5">
+                    <div id="progress-bar" class="bg-accent h-1.5 rounded-full progress-bar-fill"></div>
+                </div>
+            </div>
+            <main id="summary-view" class="space-y-3 flex-grow">
+                 <button id="open-filial-modal" class="summary-button w-full bg-popup-card p-4 rounded-lg flex items-center justify-between text-left">
+                    <div class="flex items-center"><i class="fas fa-store fa-lg w-8 text-center text-accent"></i><p>Unidade</p></div>
+                    <span id="selected-filial" class="font-bold text-gray-300">Selecione</span>
+                </button>
+                 <button id="open-professional-modal" class="summary-button w-full bg-popup-card p-4 rounded-lg flex items-center justify-between text-left" disabled>
+                    <div class="flex items-center"><i class="fas fa-user-friends fa-lg w-8 text-center text-accent"></i><p>Profissional</p></div>
+                    <span id="selected-professional" class="font-bold text-gray-300">Selecione</span>
+                </button>
+                 <button id="open-service-modal" class="summary-button w-full bg-popup-card p-4 rounded-lg flex items-center justify-between text-left" disabled>
+                    <div class="flex items-center"><i class="fas fa-cut fa-lg w-8 text-center text-accent"></i><p>Serviço</p></div>
+                    <span id="selected-service" class="font-bold text-gray-300">Selecione</span>
+                </button>
+                 <button id="open-datetime-modal" class="summary-button w-full bg-popup-card p-4 rounded-lg flex items-center justify-between text-left" disabled>
+                    <div class="flex items-center"><i class="fas fa-calendar-alt fa-lg w-8 text-center text-accent"></i><p>Data e Hora</p></div>
+                    <span id="selected-datetime" class="font-bold text-gray-300">Selecione</span>
+                </button>
+                <div class="pt-6">
+                    <button id="confirm-booking-button" class="w-full bg-cta-muted text-white font-bold p-4 rounded-lg transition-all" disabled>Confirmar Agendamento</button>
+                </div>
+            </main>
+            <!-- Tela de Sucesso -->
+            <section id="success-screen" class="hidden text-center py-10 flex-grow flex flex-col justify-center">
+                <div class="mb-4">
+                    <svg class="animate-bounce mx-auto w-16 h-16 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">Tudo Certo!</h2>
+                <p class="text-gray-300" id="success-summary"></p>
+                <button id="restart-button" class="mt-8 bg-accent text-white font-bold py-3 px-6 rounded-lg transition-all">Agendar Novamente</button>
+            </section>
+        </div>
+    </div>
+
+    <!-- =================================== -->
+    <!--      MODAIS INTERNOS (Seleção)      -->
+    <!-- =================================== -->
+    <div id="filial-modal" class="modal fixed inset-0 bg-black bg-opacity-75 items-end justify-center z-50"> <div class="modal-content-animated bg-popup-bg w-full max-w-lg rounded-t-2xl p-5"><h2 class="text-lg font-bold text-center mb-6 text-white">Onde você quer ser atendido?</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-center"><button data-step="branch" data-value="Unidade Centro" class="modal-choice bg-popup-card text-white p-6 rounded-lg hover:bg-accent"><i class="fas fa-store mb-2 text-2xl"></i><br>Unidade Centro</button><button data-step="branch" data-value="Unidade Plaza" class="modal-choice bg-popup-card text-white p-6 rounded-lg hover:bg-accent"><i class="fas fa-store-alt mb-2 text-2xl"></i><br>Unidade Plaza</button></div></div></div>
+    <div id="professional-modal" class="modal fixed inset-0 bg-black bg-opacity-75 items-end justify-center z-50"><div class="modal-content-animated bg-popup-bg w-full max-w-lg rounded-t-2xl p-5"><h2 class="text-lg font-bold text-center mb-6 text-white">Com qual profissional?</h2><div class="grid grid-cols-3 gap-4 text-center text-white"><button data-step="professional" data-value="Alex" class="modal-choice p-2 rounded-lg hover:bg-popup-card"><div class="relative"><img src="https://i.ibb.co/L5QGZ4D/cristofer.png" class="w-full h-24 object-cover rounded-lg"><span class="absolute bottom-0 left-0 bg-accent text-white text-xs font-bold px-2 py-1 rounded-tr-lg rounded-bl-lg"><i class="fas fa-star text-xs mr-1"></i>Top Pro</span></div><p class="mt-2 font-semibold">Alex</p></button><button data-step="professional" data-value="Bruno" class="modal-choice p-2 rounded-lg hover:bg-popup-card"><img src="https://i.ibb.co/3kL2WSp/diego.png" class="w-full h-24 object-cover rounded-lg"><p class="mt-2 font-semibold">Bruno</p></button><button data-step="professional" data-value="Qualquer um" class="modal-choice p-2 rounded-lg hover:bg-popup-card"><div class="w-full h-24 bg-popup-card rounded-lg flex items-center justify-center"><i class="fas fa-user-tie text-4xl text-gray-400"></i></div><p class="mt-2 font-semibold">Qualquer um</p></button></div></div></div>
+    <div id="service-modal" class="modal fixed inset-0 bg-black bg-opacity-75 items-end justify-center z-50"><div class="modal-content-animated bg-popup-bg w-full max-w-lg rounded-t-2xl p-5"><h2 class="text-lg font-bold text-center mb-6 text-white">Qual serviço você deseja?</h2><div class="space-y-3"><button data-step="service" data-value="Corte" class="modal-choice relative text-white w-full text-left bg-popup-card p-4 rounded-lg hover:bg-accent flex justify-between items-center"><span class="absolute -top-2 right-3 bg-accent text-white text-xs font-bold px-2 py-0.5 rounded-full">Mais Popular</span><span><i class="fas fa-cut mr-3"></i>Corte</span><span class="font-bold">R$45,00</span></button><button data-step="service" data-value="Barba" class="modal-choice text-white w-full text-left bg-popup-card p-4 rounded-lg hover:bg-accent flex justify-between items-center"><span><i class="fas fa-user-ninja mr-3"></i>Barba</span><span class="font-bold">R$30,00</span></button></div></div></div>
+    <div id="datetime-modal" class="modal fixed inset-0 bg-black bg-opacity-75 items-end justify-center z-50"><div class="modal-content-animated bg-popup-bg w-full max-w-lg rounded-t-2xl p-5"><h2 class="text-lg font-bold text-center mb-6 text-white">Escolha a Data e Hora</h2><input type="date" id="date-picker" class="w-full p-3 rounded bg-popup-card text-white border-2 border-transparent focus:border-accent focus:outline-none"><div id="time-slots" class="grid grid-cols-3 gap-3 mt-4 text-white"><p class="col-span-3 text-center text-gray-400">Selecione uma data para ver os horários</p></div></div></div>
+
+    <script>
+        let localAppointments = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const bookingOverlay = document.getElementById('booking-overlay');
+            const showBookingBtn = document.getElementById('show-booking-button');
+            const backToDashboardBtn = document.getElementById('back-to-dashboard-button');
+
+            // Funções para abrir e fechar o overlay de agendamento
+            const openBookingOverlay = () => bookingOverlay.classList.add('active');
+            const closeBookingOverlay = () => bookingOverlay.classList.remove('active');
+            
+            showBookingBtn.addEventListener('click', openBookingOverlay);
+            backToDashboardBtn.addEventListener('click', closeBookingOverlay);
+
+            const userSelections = { branch: null, professional: null, service: null, datetime: null };
+            const totalSteps = Object.keys(userSelections).length;
+
+            const ui = {
+                buttons: { branch: document.getElementById('open-filial-modal'), professional: document.getElementById('open-professional-modal'), service: document.getElementById('open-service-modal'), datetime: document.getElementById('open-datetime-modal'), confirm: document.getElementById('confirm-booking-button'), restart: document.getElementById('restart-button'), },
+                modals: { branch: document.getElementById('filial-modal'), professional: document.getElementById('professional-modal'), service: document.getElementById('service-modal'), datetime: document.getElementById('datetime-modal'), },
+                displays: { branch: document.getElementById('selected-filial'), professional: document.getElementById('selected-professional'), service: document.getElementById('selected-service'), datetime: document.getElementById('selected-datetime'), },
+                progressBar: document.getElementById('progress-bar'), datePicker: document.getElementById('date-picker'), timeSlots: document.getElementById('time-slots'), summaryView: document.getElementById('summary-view'), successScreen: document.getElementById('success-screen'), successSummary: document.getElementById('success-summary'),
+            };
+
+            const availableTimes = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"];
+
+            function updateUIState() {
+                const completedSteps = Object.values(userSelections).filter(v => v !== null).length;
+                ui.progressBar.style.width = `${(completedSteps / totalSteps) * 100}%`;
+                ui.buttons.professional.disabled = !userSelections.branch;
+                ui.buttons.service.disabled = !userSelections.professional;
+                ui.buttons.datetime.disabled = !userSelections.service;
+                ui.buttons.confirm.disabled = completedSteps !== totalSteps;
+                document.querySelectorAll('.summary-button, #confirm-booking-button').forEach(btn => {
+                    btn.classList.toggle('opacity-50', btn.disabled);
+                    btn.classList.toggle('cursor-not-allowed', btn.disabled);
+                });
+            }
+
+            function handleSelection(step, value) {
+                userSelections[step] = value;
+                ui.displays[step].textContent = value;
+                closeModal(ui.modals[step]);
+                updateUIState();
+            }
+
+            function openModal(modal) { modal.classList.add('active'); }
+            function closeModal(modal) { modal.classList.remove('active'); }
+
+            Object.keys(ui.buttons).forEach(key => {
+                if(ui.modals[key]) ui.buttons[key].addEventListener('click', () => openModal(ui.modals[key]));
+            });
+
+            Object.values(ui.modals).forEach(modal => {
+                modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(modal); });
+            });
+
+            document.querySelectorAll('.modal-choice').forEach(choice => {
+                choice.addEventListener('click', () => { handleSelection(choice.dataset.step, choice.dataset.value); });
+            });
+
+            ui.datePicker.addEventListener('change', () => {
+                const date = new Date(ui.datePicker.value + 'T00:00:00');
+                ui.timeSlots.innerHTML = '';
+                availableTimes.forEach(time => {
+                    const btn = document.createElement('button');
+                    btn.className = "p-3 bg-popup-card rounded hover:bg-accent hover:text-white transition-colors";
+                    btn.textContent = time;
+                    btn.onclick = () => {
+                        const formattedDate = date.toLocaleDateString('pt-BR', {timeZone: 'UTC'});
+                        handleSelection('datetime', `${formattedDate} às ${time}`);
+                    };
+                    ui.timeSlots.appendChild(btn);
+                });
+            });
+
+            ui.buttons.confirm.addEventListener('click', () => {
+                const newAppointment = { branch: userSelections.branch, professional: userSelections.professional, service: userSelections.service, datetime: userSelections.datetime, status: 'Confirmado' };
+                localAppointments.push(newAppointment);
+                ui.summaryView.classList.add('hidden');
+                document.getElementById('progress-header').classList.add('hidden');
+                ui.successSummary.textContent = `Agendamento para ${userSelections.service} com ${userSelections.professional} em ${userSelections.datetime}.`;
+                ui.successScreen.classList.remove('hidden');
+                updateAppointmentsList();
+            });
+
+            ui.buttons.restart.addEventListener('click', () => {
+                for (let key in userSelections) userSelections[key] = null;
+                Object.values(ui.displays).forEach(d => d.textContent = 'Selecione');
+                ui.successScreen.classList.add('hidden');
+                ui.summaryView.classList.remove('hidden');
+                document.getElementById('progress-header').classList.remove('hidden');
+                updateUIState();
+            });
+
+            ui.datePicker.setAttribute('min', new Date().toISOString().split('T')[0]);
+            updateUIState();
+            
+            function updateAppointmentsList() {
+                const appointmentsContainer = document.querySelector('.appointments-list');
+                if (appointmentsContainer) {
+                    if (localAppointments.length === 0) {
+                        appointmentsContainer.innerHTML = `<div class="text-center py-8 bg-white rounded-lg border border-dashed"><div class="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4"><i class="fa-solid fa-calendar-plus text-2xl text-text-muted"></i></div><h3 class="font-semibold text-text-dark">Sua agenda está vazia</h3><p class="text-text-muted mb-4">Que tal marcar seu próximo estilo?</p></div>`;
+                    } else {
+                        appointmentsContainer.innerHTML = localAppointments.map(appointment => `<div class="bg-white border border-gray-200 rounded-lg p-4 mb-4"><div class="flex justify-between items-start"><div><h3 class="font-semibold text-text-dark">${appointment.service}</h3><p class="text-text-muted text-sm">${appointment.professional} • ${appointment.branch}</p><p class="text-text-muted text-sm">${appointment.datetime}</p></div><span class="px-2 py-1 bg-success-light text-success text-xs font-bold rounded-full">${appointment.status}</span></div></div>`).join('');
+                    }
+                }
+            }
+            updateAppointmentsList();
+
+            document.getElementById('logout-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('Funcionalidade de sair.');
+            });
+        });
+    </script>
+</body>
+</html>
